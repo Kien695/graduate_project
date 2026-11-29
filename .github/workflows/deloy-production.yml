@@ -48,22 +48,23 @@ jobs:
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKERHUB_PASSWORD: ${{ secrets.DOCKERHUB_PASSWORD }}
-          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.SSH_KEY }}
-          envs: DOCKERHUB_USERNAME,DOCKERHUB_PASSWORD,ENV_PRODUCTION
+          envs: DOCKERHUB_USERNAME,DOCKERHUB_PASSWORD
           script: |
             set -eu
 
             cd /home/production/graduate-api
 
+            if [ ! -f .env ]; then
+              echo "Thiếu file .env trên VPS"
+              exit 1
+            fi
+
             printf '%s' "$DOCKERHUB_PASSWORD" |
               docker login --username "$DOCKERHUB_USERNAME" --password-stdin
-
-            umask 077
-            printf '%s\n' "$ENV_PRODUCTION" > .env
 
             docker compose config --quiet
             docker compose pull app
