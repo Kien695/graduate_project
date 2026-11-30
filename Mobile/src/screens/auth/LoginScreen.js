@@ -15,7 +15,7 @@ import { checkLockStatus } from "../../api/auth.api";
 import { useAuth } from "../../hooks/useAuth";
 import AuthField from "../../components/auth/AuthField";
 import { authStyles } from "../../components/auth/authStyles";
-import background from "../../../assets/xe-sieu.jpg";
+import background from "../../../assets/logo.jpg";
 
 export default function LoginScreen({ navigation }) {
   const dispatch = useDispatch();
