@@ -35,7 +35,15 @@ const login = catchAsyncError(async (req, res) => {
     ipAddress: req.ip,
   });
   res.cookie("refreshToken", data.refreshToken, refreshCookieOptions());
-  return successResponse(res, 200, "Đăng nhập thành công", data);
+  // Web clients rely solely on the httpOnly cookie above; only mobile has no
+  // cookie jar and genuinely needs the raw token to store itself.
+  const isMobile = String(req.body.deviceType || "").toUpperCase() === "MOBILE";
+  return successResponse(
+    res,
+    200,
+    "Đăng nhập thành công",
+    isMobile ? data : { ...data, refreshToken: undefined },
+  );
 });
 const lockStatus = catchAsyncError(async (req, res) => {
   requireFields(req.body, ["email"]);
