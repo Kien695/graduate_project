@@ -1,10 +1,10 @@
 const express = require("express");
 const { makeCrudController } = require("../controller/crud.controller");
-const { auth, authorize } = require("../middleware/auth.middleware");
+const { auth, authorize, denyRoles } = require("../middleware/auth.middleware");
 const { upload } = require("../middleware/upload.middleware");
 const c = makeCrudController("accessories"),
   r = express.Router();
-r.use(auth);
+r.use(auth, denyRoles("admin"));
 r.get("/", c.list);
 r.get("/:id", c.get);
 r.post("/", authorize("admin", "manager", "staff"), upload.array("images", 10), c.create);

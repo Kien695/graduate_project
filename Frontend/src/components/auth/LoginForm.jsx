@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { clearAuthError, login } from "../../redux/slices/authSlice";
 import { Icon } from "../common/Icons";
+import { getAdminLandingPath } from "../../utils/adminAccess";
 
 const WEB_DEVICE_ID_KEY = "autoDealerWebDeviceId";
 const getWebDeviceId = () => {
@@ -41,7 +42,7 @@ export default function LoginForm() {
     );
     if (login.fulfilled.match(result)) {
       toast.success("Đăng nhập thành công");
-      navigate("/admin/dashboard");
+      navigate(getAdminLandingPath(result.payload.user), { replace: true });
     }
   };
   return (

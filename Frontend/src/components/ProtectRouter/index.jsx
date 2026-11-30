@@ -7,7 +7,12 @@ import {
 } from "../../redux/slices/authSlice";
 import { hasAdminAccess, hasRole } from "../../utils/adminAccess";
 
-export default function ProtectedRouter({ children, allowedRoles, requiredFeature }) {
+export default function ProtectedRouter({
+  children,
+  allowedRoles,
+  deniedRoles,
+  requiredFeature,
+}) {
   const dispatch = useDispatch();
   const {
     isAuthenticated,
@@ -55,10 +60,10 @@ export default function ProtectedRouter({ children, allowedRoles, requiredFeatur
     return (
       <Navigate to="/admin/login" replace state={{ unauthorized: true }} />
     );
+  if (deniedRoles?.length && hasRole(user, deniedRoles))
+    return <Navigate to="/admin/forbidden" replace />;
   if (allowedRoles?.length && !hasRole(user, allowedRoles))
-    return (
-      <Navigate to="/admin/dashboard" replace state={{ forbidden: true }} />
-    );
+    return <Navigate to="/admin/forbidden" replace />;
   if (
     requiredFeature &&
     !navigationPermissions.unrestricted &&

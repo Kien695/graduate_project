@@ -1,6 +1,6 @@
 const express = require("express");
 const c = require("../controller/contract.controller");
-const { auth, authorize } = require("../middleware/auth.middleware");
+const { auth, authorize, denyRoles } = require("../middleware/auth.middleware");
 const {
   enforceContractAccess,
   enforceContractCreate,
@@ -10,7 +10,7 @@ const {
 } = require("../middleware/mac.middleware");
 const r = express.Router();
 const { GROUPS, loadContractGroup, requireGroup } = require("../middleware/contractWorkflow.middleware");
-r.use(auth);
+r.use(auth, denyRoles("admin"));
 r.use(loadMacSecurityAdmin);
 r.use(loadContractGroup);
 r.get("/capabilities", c.capabilities);

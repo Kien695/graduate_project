@@ -70,4 +70,13 @@ const authorize =
       );
     next();
   };
-module.exports = { auth, authorize };
+const denyRoles =
+  (...roles) =>
+  (req, res, next) => {
+    if (req.user && roles.includes(req.user.role))
+      return next(
+        new ErrorHandler("Vai trò của bạn không được truy cập chức năng này", 403),
+      );
+    next();
+  };
+module.exports = { auth, authorize, denyRoles };

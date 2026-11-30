@@ -1,9 +1,9 @@
 const express = require("express");
 const c = require("../controller/inspection.controller");
-const { auth, authorize } = require("../middleware/auth.middleware");
+const { auth, authorize, denyRoles } = require("../middleware/auth.middleware");
 const { upload } = require("../middleware/upload.middleware");
 const r = express.Router();
-r.use(auth, authorize("admin", "manager", "staff"));
+r.use(auth, denyRoles("admin"), authorize("admin", "manager", "staff"));
 r.get("/", c.list);
 r.post("/", c.create);
 r.get("/:id", c.get);

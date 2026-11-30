@@ -8,4 +8,7 @@ export const hasRole = (user, roles = []) =>
     .map((role) => String(role).toUpperCase())
     .includes(String(user?.role || "").toUpperCase());
 
+export const getAdminLandingPath = (user) =>
+  hasRole(user, ["ADMIN"]) ? "/admin/customers" : "/admin/dashboard";
+
 export const ADMIN_ACCESS_ERROR = "Bạn không có quyền truy cập trang quản trị.";

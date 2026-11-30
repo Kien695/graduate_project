@@ -1,4 +1,5 @@
 import { Navigate, useRoutes } from "react-router-dom";
+import { useSelector } from "react-redux";
 import ProtectedRouter from "../components/ProtectRouter";
 import AdminLayout from "../Layout";
 import LoginPage from "../page/auth/LoginPage";
@@ -16,15 +17,26 @@ import PermissionGroupPage from "../page/admin/PermissionGroupPage";
 import ProfilePage from "../page/admin/ProfilePage";
 import BackupPage from "../page/admin/BackupPage";
 import MonitoringPage from "../page/admin/MonitoringPage";
+import ForbiddenPage from "../page/error/ForbiddenPage";
+import { getAdminLandingPath } from "../utils/adminAccess";
 const AdminOnly = ({ children }) => (
   <ProtectedRouter allowedRoles={["ADMIN"]}>{children}</ProtectedRouter>
 );
 const FeatureOnly = ({ feature, children }) => (
   <ProtectedRouter requiredFeature={feature}>{children}</ProtectedRouter>
 );
+const BusinessFeatureOnly = ({ feature, children }) => (
+  <ProtectedRouter deniedRoles={["ADMIN"]} requiredFeature={feature}>
+    {children}
+  </ProtectedRouter>
+);
+const AdminIndexRedirect = () => {
+  const user = useSelector((state) => state.auth.user);
+  return <Navigate to={getAdminLandingPath(user)} replace />;
+};
 export default function AppRouter() {
   return useRoutes([
-    { path: "/", element: <Navigate to="/admin/dashboard" replace /> },
+    { path: "/", element: <Navigate to="/admin" replace /> },
     {
       path: "/employees",
       element: (
@@ -66,15 +78,16 @@ export default function AppRouter() {
         </ProtectedRouter>
       ),
       children: [
-        { index: true, element: <Navigate to="dashboard" replace /> },
-        { path: "dashboard", element: <FeatureOnly feature="dashboard"><DashboardPage /></FeatureOnly> },
+        { index: true, element: <AdminIndexRedirect /> },
+        { path: "forbidden", element: <ForbiddenPage /> },
+        { path: "dashboard/*", element: <BusinessFeatureOnly feature="dashboard"><DashboardPage /></BusinessFeatureOnly> },
         { path: "backups", element: <AdminOnly><BackupPage /></AdminOnly> },
         { path: "monitoring", element: <ProtectedRouter allowedRoles={["ADMIN", "MANAGER"]}><MonitoringPage /></ProtectedRouter> },
-        { path: "vehicles", element: <FeatureOnly feature="vehicles"><VehiclePage /></FeatureOnly> },
-        { path: "accessories", element: <FeatureOnly feature="accessories"><AccessoryPage /></FeatureOnly> },
-        { path: "orders", element: <FeatureOnly feature={["orders", "accessoryOrders"]}><OrderPage /></FeatureOnly> },
-        { path: "contracts", element: <FeatureOnly feature="contracts"><ContractPage /></FeatureOnly> },
-        { path: "inspections", element: <FeatureOnly feature="inspections"><InspectionPage /></FeatureOnly> },
+        { path: "vehicles/*", element: <BusinessFeatureOnly feature="vehicles"><VehiclePage /></BusinessFeatureOnly> },
+        { path: "accessories/*", element: <BusinessFeatureOnly feature="accessories"><AccessoryPage /></BusinessFeatureOnly> },
+        { path: "orders/*", element: <BusinessFeatureOnly feature={["orders", "accessoryOrders"]}><OrderPage /></BusinessFeatureOnly> },
+        { path: "contracts/*", element: <BusinessFeatureOnly feature="contracts"><ContractPage /></BusinessFeatureOnly> },
+        { path: "inspections/*", element: <BusinessFeatureOnly feature="inspections"><InspectionPage /></BusinessFeatureOnly> },
         { path: "customers", element: <FeatureOnly feature="customers"><CustomerPage /></FeatureOnly> },
         {
           path: "employees",
@@ -127,6 +140,6 @@ export default function AppRouter() {
         { path: "profile", element: <ProfilePage /> },
       ],
     },
-    { path: "*", element: <Navigate to="/admin/dashboard" replace /> },
+    { path: "*", element: <Navigate to="/admin" replace /> },
   ]);
 }

@@ -1,11 +1,11 @@
 const express = require("express");
 const { makeCrudController } = require("../controller/crud.controller");
-const { auth, authorize } = require("../middleware/auth.middleware");
+const { auth, authorize, denyRoles } = require("../middleware/auth.middleware");
 const { upload } = require("../middleware/upload.middleware");
 const vehicleController = require('../controller/vehicle.controller');
 const c = makeCrudController("vehicles"),
   r = express.Router();
-r.use(auth);
+r.use(auth, denyRoles("admin"));
 r.get("/available", (req, res, next) => {
   req.query.status = "available";
   return c.list(req, res, next);

@@ -5,7 +5,7 @@ import { logoutUser } from "../redux/slices/authSlice";
 import { Icon } from "../components/common/Icons";
 import UserMenu from "../components/common/UserMenu";
 import ThemeToggle from "../components/common/ThemeToggle";
-import { hasRole } from "../utils/adminAccess";
+import { getVisibleSidebarItems } from "../utils/sidebarNavigation";
 import logo from "../assets/logoxe.jpg";
 
 const nav = [
@@ -52,15 +52,7 @@ export default function AdminLayout() {
   );
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const visibleNav = nav.filter(
-    (item) =>
-      (!item.roles || hasRole(user, item.roles)) &&
-      (!item.feature ||
-        permissions?.unrestricted ||
-        (Array.isArray(item.feature) ? item.feature : [item.feature]).some(
-          (feature) => permissions?.[feature] === true,
-        )),
-  );
+  const visibleNav = getVisibleSidebarItems(nav, user, permissions);
   const logout = async () => {
     await dispatch(logoutUser());
     navigate("/admin/login");

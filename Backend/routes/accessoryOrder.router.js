@@ -1,8 +1,8 @@
 const express = require("express");
 const c = require("../controller/accessoryOrder.controller");
-const { auth, authorize } = require("../middleware/auth.middleware");
+const { auth, authorize, denyRoles } = require("../middleware/auth.middleware");
 const r = express.Router();
-r.use(auth);
+r.use(auth, denyRoles("admin"));
 r.get("/", authorize("admin", "manager", "staff"), c.list);
 r.get("/:id", c.get);
 r.post("/:id/confirm", authorize("admin", "manager", "staff"), c.confirm);
