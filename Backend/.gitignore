@@ -3,3 +3,4 @@ backups/
 .env
 *.dump
 dist/
+docker-compose.override.yml
