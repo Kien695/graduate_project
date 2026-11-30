@@ -64,7 +64,7 @@ export default function NotificationsPage() {
                 to={`/notifications/${x.id}`}
                 className={`card group block p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
                   !x.is_read
-                    ? "border-l-4 border-l-red-600 bg-red-500/[0.02]"
+                    ? "border-red-200 bg-red-50/60 dark:border-red-500/30 dark:bg-red-500/[0.05]"
                     : "opacity-85 hover:opacity-100"
                 }`}
               >

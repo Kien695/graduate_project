@@ -122,8 +122,9 @@ export default function ContractDetailPage() {
 
           {/* Terms & Conditions Sheet */}
           <div className="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-white/10 dark:bg-white/[0.02]">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
-              <span>📄</span> Điều khoản hợp đồng
+            <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
+              <Icon name="contract" className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+              Điều khoản hợp đồng
             </h3>
             <p className="mt-3 whitespace-pre-wrap text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               {item.terms || "Chưa có nội dung điều khoản đính kèm cho hợp đồng này."}
