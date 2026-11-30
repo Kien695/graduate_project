@@ -208,8 +208,9 @@ export default function OrderDetailPage() {
           )}
 
           {/* Service Guarantee Banner */}
-          <div className="rounded-2xl border border-amber-500/20 bg-amber-500/[0.06] p-5 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
-            💡 Trạng thái đơn hàng và hồ sơ kiểm định được cập nhật trực tiếp theo thời gian thực bởi ban quản trị Auto Car.
+          <div className="flex items-start gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/[0.06] p-5 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+            <Icon name="info" className="h-4 w-4 shrink-0 translate-y-0.5 text-amber-600 dark:text-amber-400" />
+            <span>Trạng thái đơn hàng và hồ sơ kiểm định được cập nhật trực tiếp theo thời gian thực bởi ban quản trị Auto Car.</span>
           </div>
         </div>
       </div>

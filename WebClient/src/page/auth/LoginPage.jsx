@@ -102,7 +102,7 @@ export default function LoginPage() {
           placeholder="••••••••"
         />
         {errorMessage && (
-          <p className="rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm font-semibold text-red-200">
+          <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-200">
             {errorMessage}
           </p>
         )}
@@ -118,13 +118,13 @@ export function Field({ label, error, onChange, type, ...props }) {
   const isPassword = type === "password";
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-semibold text-slate-200">
+      <span className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-200">
         {label}
       </span>
       <div className="relative">
         <input
           type={isPassword && show ? "text" : type}
-          className={`w-full rounded-xl border bg-white/10 px-4 py-3.5 text-sm text-white placeholder:text-slate-400 outline-none transition focus:ring-4 focus:ring-red-500/20 ${isPassword ? "pr-12" : ""} ${error ? "border-red-400" : "border-white/20 focus:border-red-400"}`}
+          className={`field ${isPassword ? "pr-11" : ""} ${error ? "!border-red-500 focus:!ring-red-500/10" : ""}`}
           onChange={(e) => onChange(e.target.value)}
           {...props}
         />
@@ -132,7 +132,7 @@ export function Field({ label, error, onChange, type, ...props }) {
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-300 hover:text-white"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-200"
             tabIndex={-1}
           >
             <Icon name={show ? "eyeOff" : "eye"} className="h-4 w-4" />
@@ -140,7 +140,7 @@ export function Field({ label, error, onChange, type, ...props }) {
         )}
       </div>
       {error && (
-        <span className="mt-1 block text-xs text-red-300">{error}</span>
+        <span className="mt-1 block text-xs text-red-500 dark:text-red-400">{error}</span>
       )}
     </label>
   );

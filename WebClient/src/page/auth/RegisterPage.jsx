@@ -115,7 +115,7 @@ export default function RegisterPage() {
           placeholder="Nhập lại mật khẩu!"
         />
         {serverError && (
-          <p className="rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm font-semibold text-red-200">
+          <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-200">
             {serverError}
           </p>
         )}
