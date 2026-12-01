@@ -46,7 +46,8 @@ const run = async () => {
     assert.equal(String(v.status).toLowerCase(), "sold");
     console.log("Inspection gate test passed (3/3)");
   } finally {
-    await database.query("DELETE FROM audit_logs WHERE entity_type='order' AND entity_id=$1", [String(order.id)]);
+    // audit_logs la bang chi-ghi (append-only, xem migration 20261201_audit_logs_worm.sql)
+    // - khong xoa duoc va cung khong can xoa, dong log cua don thu van giu lai duoc.
     await database.query("DELETE FROM notifications WHERE type='ORDER' AND reference_id=$1", [order.id]).catch(() => {});
     await database.query("DELETE FROM inspections WHERE order_id=$1", [order.id]);
     await database.query("DELETE FROM contracts WHERE id=$1", [contract.id]);

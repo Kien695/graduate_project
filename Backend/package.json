@@ -9,6 +9,7 @@
     "db:encrypt-profiles": "node database/migrateEncryptedProfiles.js",
     "db:backfill-phone-hash": "node database/backfillPhoneLookupHash.js",
     "db:backfill-declared-permissions": "node database/backfillDeclaredPermissions.js",
+    "db:reapply-permissions": "node database/reapplyEmployeePermissions.js",
     "db:validate": "node database/validateSchema.js",
     "db:inspect": "node database/inspectSchema.js",
     "db:create-admin": "node database/createAdmin.js",
@@ -27,7 +28,9 @@
     "test:inspection-gate": "node scripts/testInspectionGate.js",
     "test:contract-rls": "node scripts/testContractRls.js",
     "test:contract-create-permissions": "node scripts/testContractCreatePermissions.js",
-    "test:admin-business-access": "node scripts/testAdminBusinessAccess.js"
+    "test:admin-business-access": "node scripts/testAdminBusinessAccess.js",
+    "test:attack-simulation": "node scripts/testAttackSimulation.js",
+    "audit:verify-chain": "node scripts/verifyAuditChain.js"
   },
   "author": "",
   "license": "ISC",
