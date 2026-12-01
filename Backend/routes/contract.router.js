@@ -53,7 +53,10 @@ r.post(
   enforceContractAccess,
   c.payment,
 );
-r.get("/:id/audit-logs", enforceContractAccess, c.logs);
+// Audit log chi tiet (IP, du lieu truoc/sau...) chi danh cho admin xem -
+// day la cong cu giam sat, khac voi "Lich su xu ly" (contract_workflow_history,
+// tra ve sẵn trong GET /:id) van hien thi cho moi actor de ho ra quyet dinh.
+r.get("/:id/audit-logs", authorize("admin"), enforceContractAccess, c.logs);
 r.patch(
   "/:id/security-level",
   requireMacSecurityAdmin,

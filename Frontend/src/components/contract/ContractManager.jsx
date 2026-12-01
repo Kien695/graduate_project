@@ -15,6 +15,7 @@ import {
   deleteContract,
 } from "../../redux/slices/contractSlice";
 import { getData } from "../../utils/api";
+import { hasRole } from "../../utils/adminAccess";
 import TableShell from "../common/TableShell";
 import Pagination from "../common/Pagination";
 import Modal from "../common/Modal";
@@ -57,6 +58,8 @@ const emptyPayment = { amount: "", method: "bank_transfer", reference: "" };
 export default function ContractManager() {
   const dispatch = useDispatch();
   const { items, loading, submitting, error } = useSelector((s) => s.contracts);
+  const user = useSelector((s) => s.auth.user);
+  const isAdmin = hasRole(user, ["ADMIN"]);
   const [search, setSearch] = useState(""),
     [status, setStatus] = useState("all"),
     [page, setPage] = useState(1),
@@ -148,19 +151,26 @@ export default function ContractManager() {
     setDetail(c);
     setLogs([]);
     try {
-      const [d, a] = await Promise.all([
-        getData(`/contracts/${c.id}`),
-        getData(`/contracts/${c.id}/audit-logs`),
-      ]);
+      const d = await getData(`/contracts/${c.id}`);
       setDetail(d.data);
       setSecurityLevel(String(d.data.security_level_id || ""));
-      setLogs(a.data?.items || []);
     } catch (e) {
       toast.error(
         e.response?.data?.message || "Không thể tải chi tiết hợp đồng",
       );
     } finally {
       setDetailLoading(false);
+    }
+    // Audit log chi tiet (IP, du lieu truoc/sau...) chi admin xem duoc - tach
+    // rieng request nay de 1 lan 403 (khi khong phai admin) khong lam gian
+    // doan viec hien thi chi tiet hop dong cho cac vai tro khac.
+    if (isAdmin) {
+      try {
+        const a = await getData(`/contracts/${c.id}/audit-logs`);
+        setLogs(a.data?.items || []);
+      } catch {
+        /* Admin-only; bo qua neu loi, khong anh huong phan con lai */
+      }
     }
   };
   const assignSecurity = async () => {
@@ -601,25 +611,61 @@ export default function ContractManager() {
               </section>
               <section>
                 <h3 className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
-                  Audit log
+                  Lịch sử xử lý
                 </h3>
                 <div className="space-y-2">
-                  {logs.map((log) => (
+                  {(detail.workflow_history || []).map((h) => (
                     <div
-                      key={log.id}
-                      className="flex justify-between rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-900"
+                      key={h.id}
+                      className="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-900"
                     >
-                      <b>{log.action}</b>
-                      <span>
-                        {new Date(log.created_at).toLocaleString("vi-VN")}
-                      </span>
+                      <div className="flex justify-between">
+                        <b>
+                          {h.action} · {h.from_status} → {h.to_status}
+                        </b>
+                        <span>
+                          {new Date(h.created_at).toLocaleString("vi-VN")}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-slate-500 dark:text-slate-400">
+                        {h.performed_by_name || "Tài khoản không còn tồn tại"}
+                        {h.reason ? ` — ${h.reason}` : ""}
+                      </div>
                     </div>
                   ))}
-                  {!logs.length && (
+                  {!detail.workflow_history?.length && (
                     <p className="text-sm text-slate-400">Chưa có lịch sử.</p>
                   )}
                 </div>
               </section>
+              {isAdmin && (
+                <section>
+                  <h3 className="mb-2 text-sm font-bold text-slate-900 dark:text-white">
+                    Audit log
+                  </h3>
+                  <div className="space-y-2">
+                    {logs.map((log) => (
+                      <div
+                        key={log.id}
+                        className="rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-900"
+                      >
+                        <div className="flex justify-between">
+                          <b>{log.action}</b>
+                          <span>
+                            {new Date(log.created_at).toLocaleString("vi-VN")}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-slate-500 dark:text-slate-400">
+                          Người thực hiện: {log.user_email || "Hệ thống"}
+                        </div>
+                      </div>
+                    ))}
+                    {!logs.length && (
+                      <p className="text-sm text-slate-400">Chưa có lịch sử.</p>
+                    )}
+                  </div>
+                </section>
+              )}
             </div>
           )
         )}
