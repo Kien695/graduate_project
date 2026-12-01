@@ -18,8 +18,18 @@ ALTER TABLE audit_logs ADD CONSTRAINT audit_logs_user_id_fkey
 ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS row_hash TEXT;
 ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS prev_hash TEXT;
 
+-- SECURITY DEFINER: ham nay tu doc lai dong cuoi cung cua audit_logs de noi
+-- hash (SELECT...ORDER BY id DESC). Neu chay voi quyen cua role dang INSERT
+-- (nhan vien chi duoc cap INSERT tren audit_logs, khong co SELECT) thi chinh
+-- cau SELECT noi bo nay se bi Postgres chan (42501), lam that bai luon ca
+-- INSERT - tuc la nhan vien khong the tao/sua/xoa xe/phu kien duoc nua. Dung
+-- SECURITY DEFINER (chay voi quyen cua chu ham, la superuser tao migration)
+-- de tranh phai cap SELECT audit_logs cho moi role chi can ghi log.
 CREATE OR REPLACE FUNCTION audit_logs_compute_hash()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
 DECLARE
   last_hash TEXT;
 BEGIN
@@ -40,7 +50,7 @@ BEGIN
   );
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 DROP TRIGGER IF EXISTS audit_logs_set_hash ON audit_logs;
 CREATE TRIGGER audit_logs_set_hash
