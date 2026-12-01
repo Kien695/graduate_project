@@ -32,14 +32,14 @@ const list = async (user) => {
   return rows;
 };
 
-const capabilities = (actor, canManageMac = false) => ({
+const capabilities = (actor, canManageMac = false, isAdmin = false) => ({
   group: actor?.group || null,
-  canCreate: actor?.group === GROUPS.EMPLOYEE,
-  canSubmit: actor?.group === GROUPS.EMPLOYEE,
-  canApprove: actor?.group === GROUPS.LEADER,
-  canReturn: actor?.group === GROUPS.LEADER,
-  canReject: [GROUPS.LEADER, GROUPS.DIRECTOR].includes(actor?.group),
-  canSign: actor?.group === GROUPS.DIRECTOR,
+  canCreate: isAdmin || actor?.group === GROUPS.EMPLOYEE,
+  canSubmit: isAdmin || actor?.group === GROUPS.EMPLOYEE,
+  canApprove: isAdmin || actor?.group === GROUPS.LEADER,
+  canReturn: isAdmin || actor?.group === GROUPS.LEADER,
+  canReject: isAdmin || [GROUPS.LEADER, GROUPS.DIRECTOR].includes(actor?.group),
+  canSign: isAdmin || actor?.group === GROUPS.DIRECTOR,
   canManageMac,
 });
 
@@ -145,7 +145,10 @@ const update = (id, input, user, actor, ipAddress) =>
       [id],
     );
     if (!old.rows[0]) throw new ErrorHandler("Không tìm thấy hợp đồng", 404);
-    if (actor?.group !== GROUPS.EMPLOYEE || Number(old.rows[0].created_by) !== Number(user.id))
+    if (
+      user.role !== "admin" &&
+      (actor?.group !== GROUPS.EMPLOYEE || Number(old.rows[0].created_by) !== Number(user.id))
+    )
       throw new ErrorHandler("Bạn chỉ được sửa hợp đồng do mình tạo", 403);
     if (!["draft", "revision_requested"].includes(String(old.rows[0].status).toLowerCase()))
       throw new ErrorHandler(
@@ -172,6 +175,43 @@ const update = (id, input, user, actor, ipAddress) =>
       referenceId: Number(id),
     });
     return rows[0];
+  });
+
+const remove = (id, user, actor, ipAddress) =>
+  withTransaction(async (client) => {
+    // Khong dung SELECT...FOR UPDATE o day: khoa dong kieu nay doi hoi quyen
+    // UPDATE tren Postgres (ke ca khong update cot nao), trong khi xoa hop
+    // dong chi can SELECT+DELETE - nhom "nhanvien" thuong chi duoc cap Xem+
+    // Xoa, khong co Sua. Thay vao do, kiem tra lai dung trang thai 'rejected'
+    // ngay trong WHERE cua cau DELETE de van an toan truoc race-condition.
+    const old = await client.query("SELECT * FROM contracts WHERE id=$1", [id]);
+    if (!old.rows[0]) throw new ErrorHandler("Không tìm thấy hợp đồng", 404);
+    if (
+      user.role !== "admin" &&
+      (actor?.group !== GROUPS.EMPLOYEE || Number(old.rows[0].created_by) !== Number(user.id))
+    )
+      throw new ErrorHandler("Bạn chỉ được xoá hợp đồng do mình tạo", 403);
+    if (String(old.rows[0].status).toLowerCase() !== "rejected")
+      throw new ErrorHandler("Chỉ xoá được hợp đồng ở trạng thái đã từ chối", 409);
+    // payments khong co ON DELETE CASCADE tu contracts - hop dong rejected
+    // ve ly thuyet chua bao gio toi duoc buoc thanh toan (addPayment yeu cau
+    // status='signed'), nhung van don dep phong truong hop du lieu bat thuong.
+    await client.query("DELETE FROM payments WHERE contract_id=$1", [id]);
+    const { rows } = await client.query(
+      "DELETE FROM contracts WHERE id=$1 AND LOWER(status)='rejected' RETURNING id",
+      [id],
+    );
+    if (!rows[0])
+      throw new ErrorHandler("Hợp đồng vừa thay đổi trạng thái, vui lòng tải lại trang", 409);
+    await auditLog.record(client, {
+      userId: user.id,
+      action: "DELETE",
+      entityType: "contract",
+      entityId: id,
+      oldValues: old.rows[0],
+      ipAddress,
+    });
+    return { id: Number(id) };
   });
 
 const legacySetStatus = (id, status, user, ipAddress) =>
@@ -243,13 +283,20 @@ const transition = (id, action, reason, user, actor, ipAddress) =>
       submit: { groups: [GROUPS.EMPLOYEE], from: ["draft", "revision_requested"], to: "pending_manager" },
       approve: { groups: [GROUPS.LEADER], from: ["pending_manager"], to: "pending_director" },
       return: { groups: [GROUPS.LEADER], from: ["pending_manager"], to: "revision_requested", reason: true },
-      reject: { groups: [GROUPS.LEADER, GROUPS.DIRECTOR], from: actor?.group === GROUPS.DIRECTOR ? ["pending_director"] : ["pending_manager"], to: "rejected", reason: true },
+      reject: {
+        groups: [GROUPS.LEADER, GROUPS.DIRECTOR],
+        from: user.role === "admin" || actor?.group === GROUPS.DIRECTOR
+          ? ["pending_manager", "pending_director"]
+          : ["pending_manager"],
+        to: "rejected",
+        reason: true,
+      },
       sign: { groups: [GROUPS.DIRECTOR], from: ["pending_director"], to: "signed" },
     };
     const rule = rules[action];
-    if (!rule || !rule.groups.includes(actor?.group))
+    if (!rule || (user.role !== "admin" && !rule.groups.includes(actor?.group)))
       throw new ErrorHandler("Nhóm quyền không được thực hiện thao tác này", 403);
-    if (action === "submit" && Number(old.rows[0].created_by) !== Number(user.id))
+    if (action === "submit" && user.role !== "admin" && Number(old.rows[0].created_by) !== Number(user.id))
       throw new ErrorHandler("Bạn chỉ được gửi hợp đồng do mình tạo", 403);
     if (!rule.from.includes(String(old.rows[0].status).toLowerCase()))
       throw new ErrorHandler("Trạng thái hợp đồng không phù hợp với thao tác", 409);
@@ -383,6 +430,7 @@ module.exports = {
   get,
   create,
   update,
+  remove,
   transition,
   addPayment,
   setSecurityLevel,

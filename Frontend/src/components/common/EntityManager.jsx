@@ -143,6 +143,9 @@ export default function EntityManager({
     event.preventDefault();
     const payload = {};
     for (const field of fields) {
+      // Trang thai (vd xe) chi duoc doi tu dong qua quy trinh dat xe/hop
+      // dong, khong qua form sua tay - bo qua hoan toan khi dang sua.
+      if (field.lockedOnEdit && editing) continue;
       let value = form[field.key];
       if (field.type === "number" && value !== "") value = Number(value);
       if (field.type === "checkbox") value = Boolean(value);
@@ -299,7 +302,10 @@ export default function EntityManager({
         }
       >
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-          {fields.map((field) => (
+          {fields.map((field) => {
+            if (field.hiddenOnCreate && !editing) return null;
+            const locked = Boolean(field.lockedOnEdit && editing);
+            return (
             <label
               key={field.key}
               className={field.full ? "sm:col-span-2" : ""}
@@ -315,7 +321,8 @@ export default function EntityManager({
                   onChange={(event) =>
                     setForm({ ...form, [field.key]: event.target.value })
                   }
-                  className="form-control"
+                  disabled={locked}
+                  className="form-control disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {field.options.map((option) => (
                     <option key={String(option.value)} value={option.value}>
@@ -344,8 +351,14 @@ export default function EntityManager({
                   className="form-control"
                 />
               )}
+              {locked && field.lockedHint && (
+                <span className="mt-1 block text-[11px] text-slate-400">
+                  {field.lockedHint}
+                </span>
+              )}
             </label>
-          ))}
+            );
+          })}
           {imageUpload && (
             <div className="sm:col-span-2">
               <span className="mb-1.5 block text-xs font-bold text-slate-600 dark:text-slate-300">

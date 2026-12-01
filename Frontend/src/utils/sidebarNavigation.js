@@ -5,6 +5,7 @@ export const ADMIN_SIDEBAR_ROUTES = new Set([
   "/admin/employees",
   "/admin/permission-groups",
   "/admin/security",
+  "/admin/contracts",
   "/admin/profile",
   "/admin/monitoring",
   "/admin/backups",

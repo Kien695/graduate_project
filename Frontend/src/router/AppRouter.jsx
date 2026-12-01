@@ -86,7 +86,7 @@ export default function AppRouter() {
         { path: "vehicles/*", element: <BusinessFeatureOnly feature="vehicles"><VehiclePage /></BusinessFeatureOnly> },
         { path: "accessories/*", element: <BusinessFeatureOnly feature="accessories"><AccessoryPage /></BusinessFeatureOnly> },
         { path: "orders/*", element: <BusinessFeatureOnly feature={["orders", "accessoryOrders"]}><OrderPage /></BusinessFeatureOnly> },
-        { path: "contracts/*", element: <BusinessFeatureOnly feature="contracts"><ContractPage /></BusinessFeatureOnly> },
+        { path: "contracts/*", element: <FeatureOnly feature="contracts"><ContractPage /></FeatureOnly> },
         { path: "inspections/*", element: <BusinessFeatureOnly feature="inspections"><InspectionPage /></BusinessFeatureOnly> },
         { path: "customers", element: <FeatureOnly feature="customers"><CustomerPage /></FeatureOnly> },
         {

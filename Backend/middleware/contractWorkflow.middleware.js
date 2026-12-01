@@ -14,6 +14,8 @@ const loadContractGroup = catchAsyncError(async (req, res, next) => {
 });
 
 const requireGroup = (...groups) => (req, res, next) => {
+  // Admin co toan quyen tren quy trinh hop dong, khong phu thuoc nhom quyen.
+  if (req.user?.role === "admin") return next();
   if (!groups.includes(req.contractActor?.group))
     return next(new ErrorHandler("Nhóm quyền không được thực hiện thao tác hợp đồng này", 403));
   next();
