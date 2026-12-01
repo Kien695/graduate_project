@@ -27,7 +27,9 @@
     "test:inspection-gate": "node scripts/testInspectionGate.js",
     "test:contract-rls": "node scripts/testContractRls.js",
     "test:contract-create-permissions": "node scripts/testContractCreatePermissions.js",
-    "test:admin-business-access": "node scripts/testAdminBusinessAccess.js"
+    "test:admin-business-access": "node scripts/testAdminBusinessAccess.js",
+    "test:attack-simulation": "node scripts/testAttackSimulation.js",
+    "audit:verify-chain": "node scripts/verifyAuditChain.js"
   },
   "author": "",
   "license": "ISC",

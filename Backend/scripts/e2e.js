@@ -53,44 +53,26 @@ const cleanup = async () => {
         ids.inspection,
       ]);
     }
+    // audit_logs la bang chi-ghi (append-only, xem migration 20261201_audit_logs_worm.sql)
+    // - khong xoa duoc va cung khong can xoa, cac dong log cua du lieu thu van giu lai duoc.
     if (ids.contract) {
       await client.query("DELETE FROM payments WHERE contract_id=$1", [
         ids.contract,
       ]);
-      await client.query(
-        "DELETE FROM audit_logs WHERE entity_type='contract' AND entity_id=$1",
-        [String(ids.contract)],
-      );
       await client.query("DELETE FROM contracts WHERE id=$1", [ids.contract]);
     }
     if (ids.order) {
-      await client.query(
-        "DELETE FROM audit_logs WHERE entity_type='order' AND entity_id=$1",
-        [String(ids.order)],
-      );
       await client.query("DELETE FROM orders WHERE id=$1", [ids.order]);
     }
     if (ids.customer) {
-      await client.query(
-        "DELETE FROM audit_logs WHERE entity_type='customers' AND entity_id=$1",
-        [String(ids.customer)],
-      );
       await client.query("DELETE FROM customers WHERE id=$1", [ids.customer]);
     }
     if (ids.accessory) {
-      await client.query(
-        "DELETE FROM audit_logs WHERE entity_type='accessories' AND entity_id=$1",
-        [String(ids.accessory)],
-      );
       await client.query("DELETE FROM accessories WHERE id=$1", [
         ids.accessory,
       ]);
     }
     if (ids.vehicle) {
-      await client.query(
-        "DELETE FROM audit_logs WHERE entity_type='vehicles' AND entity_id=$1",
-        [String(ids.vehicle)],
-      );
       await client.query("DELETE FROM vehicles WHERE id=$1", [ids.vehicle]);
     }
     await client.query(
