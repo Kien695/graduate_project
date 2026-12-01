@@ -35,6 +35,12 @@ const fields = [
     label: "Trạng thái",
     type: "select",
     default: "available",
+    // Xe moi luon bat dau o trang thai "Co san" (khong cho chon khi tao).
+    // Khi sua, chi hien thi (khong cho doi tay) - trang thai that su chi
+    // duoc thay doi tu dong theo quy trinh dat xe/hop dong (order.service.js).
+    hiddenOnCreate: true,
+    lockedOnEdit: true,
+    lockedHint: "Trạng thái xe tự động thay đổi theo quy trình đặt xe và hợp đồng, không chỉnh sửa trực tiếp được.",
     options: [
       { value: "available", label: "Có sẵn" },
       { value: "reserved", label: "Đã giữ chỗ" },

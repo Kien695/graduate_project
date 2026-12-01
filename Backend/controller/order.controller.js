@@ -28,7 +28,7 @@ const create = catchAsyncError(async (req, res) =>
 const capabilities = catchAsyncError(async (req, res) =>
   successResponse(res, 200, "Lấy quyền xử lý đơn hàng thành công", {
     group: req.contractActor?.group || null,
-    canConfirm: req.contractActor?.group === "nhanvien",
+    canConfirm: req.user.role === "admin" || req.contractActor?.group === "nhanvien",
   }),
 );
 const action = (status) =>

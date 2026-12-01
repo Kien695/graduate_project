@@ -30,6 +30,11 @@ const enforceContractAccess = catchAsyncError(async (req, res, next) => {
 });
 
 const loadMacSecurityAdmin = catchAsyncError(async (req, res, next) => {
+  // Admin co toan quyen quan tri MAC tren hop dong, khong can cap rieng.
+  if (req.user.role === "admin") {
+    req.macSecurityAdmin = true;
+    return next();
+  }
   const { rows } = await systemDatabase.query(
     `SELECT COALESCE(u.can_manage_contract_mac, FALSE)
        OR ($2::text IS NOT NULL AND pg_has_role($2, 'contract_security_admin', 'MEMBER')) AS allowed

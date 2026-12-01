@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import {
-  fetchDevices,
+  fetchAllDevices,
   fetchAuditLogs,
   fetchSecurityLevels,
-  logoutDevice,
+  forceLogoutDevice,
 } from "../../redux/slices/securitySlice";
 import StatusBadge from "../common/StatusBadge";
 import LoadingState from "../common/LoadingState";
@@ -13,11 +13,11 @@ const tabs = ["Thiết bị đăng nhập", "Nhật ký hệ thống", "Nhãn b�
 export default function SecurityManager() {
   const [tab, setTab] = useState(0);
   const dispatch = useDispatch();
-  const { devices, auditLogs, levels, loading, error } = useSelector(
+  const { allDevices, auditLogs, levels, loading, error } = useSelector(
     (s) => s.security,
   );
   useEffect(() => {
-    dispatch(fetchDevices());
+    dispatch(fetchAllDevices());
     dispatch(fetchAuditLogs());
     dispatch(fetchSecurityLevels());
   }, [dispatch]);
@@ -25,8 +25,9 @@ export default function SecurityManager() {
     if (error) toast.error(error);
   }, [error]);
   const out = async (id) => {
+    if (!window.confirm("Đăng xuất phiên này của người dùng?")) return;
     try {
-      await dispatch(logoutDevice(id)).unwrap();
+      await dispatch(forceLogoutDevice(id)).unwrap();
       toast.success("Đã đăng xuất thiết bị");
     } catch {}
   };
@@ -53,6 +54,7 @@ export default function SecurityManager() {
                 <tr>
                   {[
                     "Phiên",
+                    "Người dùng",
                     "Thiết bị",
                     "Loại",
                     "IP đăng nhập",
@@ -65,9 +67,17 @@ export default function SecurityManager() {
                 </tr>
               </thead>
               <tbody className="table-body">
-                {devices.map((d) => (
+                {allDevices.map((d) => (
                   <tr key={d.id}>
                     <td className="font-bold">#{d.id}</td>
+                    <td className="max-w-xs">
+                      <div className="truncate font-semibold">
+                        {d.full_name || d.username || d.email || `#${d.user_id}`}
+                      </div>
+                      <div className="text-xs uppercase text-slate-400">
+                        {d.role}
+                      </div>
+                    </td>
                     <td className="max-w-xs truncate">
                       {d.user_agent || d.device_id || "Không xác định"}
                     </td>

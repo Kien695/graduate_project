@@ -71,7 +71,7 @@ const create = (input, user) =>
   });
 const transition = (id, status, user, actor) =>
   withTransaction(async (c) => {
-    if (status === "confirmed" && actor?.group !== GROUPS.EMPLOYEE)
+    if (status === "confirmed" && user.role !== "admin" && actor?.group !== GROUPS.EMPLOYEE)
       throw new ErrorHandler("Chỉ nhóm nhân viên được xác nhận đơn hàng", 403);
     const o = await c.query("SELECT * FROM orders WHERE id=$1 FOR UPDATE", [
       id,

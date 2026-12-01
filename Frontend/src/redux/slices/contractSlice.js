@@ -63,6 +63,7 @@ export const updateContractSecurity = action(
   "security-level",
   "patch",
 );
+export const deleteContract = action("delete", "", "delete");
 const thunks = [
   createContract,
   updateContract,
@@ -88,6 +89,18 @@ const slice = createSlice({
       })
       .addCase(fetchContracts.rejected, (s, a) => {
         s.loading = false;
+        s.error = a.payload;
+      });
+    b.addCase(deleteContract.pending, (s) => {
+      s.submitting = true;
+      s.error = null;
+    })
+      .addCase(deleteContract.fulfilled, (s, a) => {
+        s.submitting = false;
+        s.items = s.items.filter((x) => x.id !== a.payload?.id);
+      })
+      .addCase(deleteContract.rejected, (s, a) => {
+        s.submitting = false;
         s.error = a.payload;
       });
     for (const t of thunks)

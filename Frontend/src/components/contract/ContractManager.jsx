@@ -12,6 +12,7 @@ import {
   rejectContract,
   updateContract,
   updateContractSecurity,
+  deleteContract,
 } from "../../redux/slices/contractSlice";
 import { getData } from "../../utils/api";
 import TableShell from "../common/TableShell";
@@ -327,6 +328,22 @@ export default function ContractManager() {
                           className="action-green"
                         >
                           Ký
+                        </button>
+                      )}
+                      {capabilities.canCreate && c.status === "rejected" && (
+                        <button
+                          onClick={() => {
+                            if (
+                              window.confirm(
+                                `Xoá hợp đồng ${c.contract_number}? Thao tác này không thể hoàn tác.`,
+                              )
+                            )
+                              run(deleteContract, c.id, "Đã xoá hợp đồng");
+                          }}
+                          className="action-red"
+                          title="Xoá"
+                        >
+                          <Icon name="trash" className="h-4 w-4" />
                         </button>
                       )}
                       {c.status === "signed" &&
