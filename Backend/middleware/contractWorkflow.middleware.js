@@ -21,4 +21,13 @@ const requireGroup = (...groups) => (req, res, next) => {
   next();
 };
 
-module.exports = { GROUPS, loadContractGroup, requireGroup };
+// Giong requireGroup nhung KHONG mien tru cho admin - dung cho thanh toan,
+// vi yeu cau nghiep vu la admin chi quan sat, khong duoc dung tay vao thao
+// tac thanh toan du admin co toan quyen o moi buoc khac cua quy trinh.
+const requireGroupStrict = (...groups) => (req, res, next) => {
+  if (!groups.includes(req.contractActor?.group))
+    return next(new ErrorHandler("Nhóm quyền không được thực hiện thao tác hợp đồng này", 403));
+  next();
+};
+
+module.exports = { GROUPS, loadContractGroup, requireGroup, requireGroupStrict };

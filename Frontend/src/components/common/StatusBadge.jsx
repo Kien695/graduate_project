@@ -20,6 +20,8 @@ const colors = {
   inactive: "bg-slate-100 text-slate-500",
   active: "bg-emerald-50 text-emerald-700",
   out_of_stock: "bg-rose-50 text-rose-700",
+  paid: "bg-emerald-50 text-emerald-700",
+  unpaid: "bg-amber-50 text-amber-700",
 };
 const labels = {
   active: "ACTIVE",
@@ -31,6 +33,8 @@ const labels = {
   pending_director: "Chờ giám đốc ký",
   signed: "Đã ký",
   rejected: "Đã từ chối",
+  paid: "Đã thanh toán",
+  unpaid: "Chưa thanh toán",
 };
 
 export default function StatusBadge({ value }) {

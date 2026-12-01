@@ -40,6 +40,9 @@ const capabilities = (actor, canManageMac = false, isAdmin = false) => ({
   canReturn: isAdmin || actor?.group === GROUPS.LEADER,
   canReject: isAdmin || [GROUPS.LEADER, GROUPS.DIRECTOR].includes(actor?.group),
   canSign: isAdmin || actor?.group === GROUPS.DIRECTOR,
+  // Khong co isAdmin o day - thanh toan giao cho nhan vien ban hang, admin
+  // chu dong chi quan sat theo dung yeu cau nghiep vu.
+  canPay: actor?.group === GROUPS.EMPLOYEE,
   canManageMac,
 });
 
@@ -328,7 +331,11 @@ const transition = (id, action, reason, user, actor, ipAddress) =>
   });
 
 const addPayment = (id, input, user, ipAddress) =>
-  withTransaction(async (client) => {
+  // Dung system transaction giong transition(): nhan vien ban hang chi duoc
+  // cap SELECT/INSERT/DELETE tren contracts (khong co UPDATE), trong khi
+  // SELECT...FOR UPDATE va cau UPDATE danh dau "completed" o duoi deu doi hoi
+  // quyen UPDATE that su tren Postgres du khong doi cot nao qua FOR UPDATE.
+  withSystemTransaction(async (client) => {
     const contract = await client.query(
       `SELECT c.*,o.total_amount FROM contracts c JOIN orders o ON o.id=c.order_id WHERE c.id=$1 FOR UPDATE`,
       [id],

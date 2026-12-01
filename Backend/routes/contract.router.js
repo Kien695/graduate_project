@@ -9,7 +9,7 @@ const {
   requireMacSecurityAdmin,
 } = require("../middleware/mac.middleware");
 const r = express.Router();
-const { GROUPS, loadContractGroup, requireGroup } = require("../middleware/contractWorkflow.middleware");
+const { GROUPS, loadContractGroup, requireGroup, requireGroupStrict } = require("../middleware/contractWorkflow.middleware");
 // Admin has full access to contract management (see requireGroup's admin
 // bypass in contractWorkflow.middleware.js and the role==="admin" checks in
 // contract.service.js) - no longer blanket-denied here.
@@ -47,9 +47,11 @@ r.post(
 r.post("/:id/return", requireGroup(GROUPS.LEADER), enforceContractAccess, c.returnForRevision);
 r.post("/:id/reject", requireGroup(GROUPS.LEADER, GROUPS.DIRECTOR), enforceContractAccess, c.reject);
 r.post("/:id/sign", requireGroup(GROUPS.DIRECTOR), enforceContractAccess, c.sign);
+// Thanh toan giao cho nhan vien ban hang - admin chi quan sat, KHONG duoc
+// tu minh thanh toan thay (dung requireGroupStrict, khong mien tru admin).
 r.post(
   "/:id/payment",
-  authorize("admin"),
+  requireGroupStrict(GROUPS.EMPLOYEE),
   enforceContractAccess,
   c.payment,
 );

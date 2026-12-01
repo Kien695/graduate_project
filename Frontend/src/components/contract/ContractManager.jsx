@@ -276,7 +276,11 @@ export default function ContractManager() {
                   </td>
                   <td>{new Date(c.created_at).toLocaleDateString("vi-VN")}</td>
                   <td>{money(c.total_amount || c.order_total_amount)}</td>
-                  <td>{money(c.paid_amount)}</td>
+                  <td>
+                    <StatusBadge
+                      value={remainingAmount(c) <= 0 && Number(c.paid_amount) > 0 ? "paid" : "unpaid"}
+                    />
+                  </td>
                   <td>
                     <span className="rounded-lg bg-indigo-50 px-2 py-1 text-xs font-bold text-indigo-700">
                       {c.security_level_name || "—"}
@@ -356,7 +360,8 @@ export default function ContractManager() {
                           <Icon name="trash" className="h-4 w-4" />
                         </button>
                       )}
-                      {c.status === "signed" &&
+                      {capabilities.canPay &&
+                        c.status === "signed" &&
                         c.inspection_status === "passed" &&
                         remainingAmount(c) > 0 && (
                         <button
