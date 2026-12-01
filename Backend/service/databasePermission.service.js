@@ -8,8 +8,31 @@ const FEATURES = Object.freeze({
     tables: ["dashboard_overview"],
     operations: ["SELECT"],
   },
-  vehicles: { label: "Xe", tables: ["vehicles"], operations: PRIVILEGES },
-  accessories: { label: "Phụ kiện", tables: ["accessories"], operations: PRIVILEGES },
+  vehicles: {
+    label: "Xe",
+    tables: ["vehicles"],
+    operations: PRIVILEGES,
+    // crud.controller.js luon ghi audit log ngay sau khi tao/sua/xoa, bang
+    // chinh role cua nhan vien dang thao tac - thieu quyen nay thi UPDATE/
+    // INSERT/DELETE vehicles van thanh cong that (da commit) nhung buoc ghi
+    // audit_logs ngay sau do bi Postgres chan (42501), loi nay bi dich nham
+    // thanh "khong co quyen thuc hien thao tac" du du lieu da thay doi roi.
+    supportPrivileges: {
+      INSERT: [{ table: "audit_logs", privilege: "INSERT" }],
+      UPDATE: [{ table: "audit_logs", privilege: "INSERT" }],
+      DELETE: [{ table: "audit_logs", privilege: "INSERT" }],
+    },
+  },
+  accessories: {
+    label: "Phụ kiện",
+    tables: ["accessories"],
+    operations: PRIVILEGES,
+    supportPrivileges: {
+      INSERT: [{ table: "audit_logs", privilege: "INSERT" }],
+      UPDATE: [{ table: "audit_logs", privilege: "INSERT" }],
+      DELETE: [{ table: "audit_logs", privilege: "INSERT" }],
+    },
+  },
   orders: {
     label: "Đơn đặt hàng",
     tables: ["orders"],

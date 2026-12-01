@@ -140,17 +140,17 @@ Về hạ tầng mạng, nhóm mô phỏng bằng Cisco Packet Tracer, gồm m�
 
 ---
 
-## Slide 22 — 3.8. Giám sát hệ thống & kiểm thử chịu tải (~35 giây)
+## Slide 22 — 3.8. Giám sát hệ thống & kiểm thử chịu tải (~45 giây)
 
-Cuối cùng trong phần tính năng bảo mật là giám sát hệ thống. Nhóm theo dõi theo thời gian thực các chỉ số CPU, RAM, tải hệ thống, độ trễ p95 và số kết nối cơ sở dữ liệu, làm mới mỗi 5 giây. Việc đánh giá ngưỡng được thực hiện mỗi 60 giây, và chỉ cảnh báo khi vượt ngưỡng 2 lần liên tiếp, giãn cách tối thiểu 5 phút mỗi lần — để tránh báo động giả. Để kiểm tra khả năng chịu tải, nhóm dùng k6 mô phỏng người dùng ảo thực hiện đăng nhập, duyệt xe, đặt xe đồng thời, tải ảnh lên, qua đó đo thời gian phản hồi và tỷ lệ lỗi. Ngưỡng đạt được là p95 dưới 2000 milli giây và tỷ lệ lỗi dưới 5%.
+Cuối cùng trong phần tính năng bảo mật là giám sát hệ thống và kiểm thử chịu tải. Ý tưởng đơn giản thôi ạ: hệ thống tự theo dõi "sức khoẻ" của chính nó mỗi 5 giây — CPU, RAM, tải hệ thống, số kết nối cơ sở dữ liệu, và một chỉ số quan trọng là độ trễ p95, nghĩa là trong 100 yêu cầu gửi tới server thì phải có ít nhất 95 yêu cầu phản hồi đủ nhanh — nói cách khác, p95 dưới 2000 mili giây tức là 95% người dùng sẽ thấy hệ thống phản hồi nhanh, chỉ tối đa 5% là chậm hơn. Vấn đề là nếu cứ vượt ngưỡng một lần là báo động ngay thì rất dễ báo động giả, ví dụ CPU tăng đột ngột đúng 1 giây rồi hạ liền. Nên nhóm thiết kế: chỉ cảnh báo khi vượt ngưỡng 2 lần đánh giá liên tiếp, và các lần cảnh báo phải cách nhau ít nhất 5 phút, để quản trị viên không bị làm phiền bởi những cảnh báo không cần thiết. Còn để biết hệ thống chịu tải được bao nhiêu người dùng thật, nhóm dùng công cụ k6 để mô phỏng — tức là giả lập hàng chục người dùng ảo cùng lúc đăng nhập, duyệt xe, đặt xe, tải ảnh lên y như người dùng thật, rồi đo xem server phản hồi nhanh hay chậm, có lỗi hay không. Kết quả nhóm đạt được là p95 dưới 2000 mili giây và tỷ lệ lỗi dưới 5%, dù chạy trên một server cấu hình khá nhỏ.
 
 *(Chuyển slide 23)*
 
 ---
 
-## Slide 23 — 4. Kiểm thử hệ thống (~35 giây)
+## Slide 23 — 4. Kiểm thử hệ thống (~45 giây)
 
-Về phương pháp kiểm thử, nhóm thực hiện kiểm thử chức năng theo kiểu black-box, kiểm thử hồi quy, giao diện, tích hợp, bảo mật và hiệu năng, trên môi trường thật gồm VPS Ubuntu, Docker, PostgreSQL. Đặc biệt, phần kiểm thử bảo mật được nhóm chú trọng: xác minh phân quyền theo vai trò, kiểm soát truy cập MAC, giới hạn phiên - thiết bị, khoá tài khoản, mã hoá dữ liệu, kèm theo một số tình huống mô phỏng tấn công đơn giản như truy cập trái quyền, dùng lại phiên đã bị thu hồi, hay đoán mật khẩu. Như bảng kết quả trên màn hình, tất cả các nhóm chức năng bảo mật đều đạt yêu cầu.
+Về phương pháp kiểm thử, nhóm không chỉ dừng lại ở kiểm thử chức năng thông thường, mà còn làm thêm một bước nhóm tâm đắc nhất: tự đóng vai kẻ tấn công để tìm cách phá chính hệ thống của mình, trước khi có ai khác làm điều đó. Cụ thể, nhóm viết kịch bản mô phỏng 3 tình huống tấn công thật. Một, cố tình hạ quyền một tài khoản xuống mức thấp nhất rồi thử truy cập một hợp đồng có nhãn bảo mật cao hơn — nhóm kiểm chứng được hệ thống phải từ chối ngay. Hai, đăng nhập liên tiếp 2 lần cùng một tài khoản nhân viên khiến phiên đăng nhập đầu bị thu hồi, rồi thử dùng lại chính phiên đã bị thu hồi đó — hệ thống cũng phải từ chối. Ba, giả lập dò mật khẩu bằng cách nhập sai liên tục tới khi tài khoản bị khoá, rồi thử nhập đúng mật khẩu ngay sau đó xem có "may mắn" vượt qua được không — và tài khoản vẫn phải tiếp tục bị khoá. Cả ba tình huống này nhóm đã viết thành kịch bản tự động, chạy lại được bất cứ lúc nào để xác nhận các cơ chế bảo mật vẫn đang hoạt động đúng, chứ không phải chỉ kiểm thử một lần rồi thôi — đây chính là ý nghĩa của kiểm thử hồi quy mà nhóm áp dụng: sau mỗi lần sửa code, chạy lại toàn bộ các kịch bản kiểm thử cũ để đảm bảo tính năng cũ không bị hỏng theo tính năng mới. Ngoài ra nhóm còn thực hiện kiểm thử giao diện, tích hợp và hiệu năng trên môi trường thật gồm VPS Ubuntu, Docker, PostgreSQL. Như bảng kết quả trên màn hình, tất cả các nhóm chức năng bảo mật đều đạt yêu cầu.
 
 ---
 

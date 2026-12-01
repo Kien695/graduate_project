@@ -21,7 +21,12 @@ const get = catchAsyncError(async (req, res) =>
   ),
 );
 const capabilities = catchAsyncError(async (req, res) =>
-  successResponse(res, 200, "Lấy quyền quy trình hợp đồng thành công", service.capabilities(req.contractActor, req.macSecurityAdmin)),
+  successResponse(
+    res,
+    200,
+    "Lấy quyền quy trình hợp đồng thành công",
+    service.capabilities(req.contractActor, req.macSecurityAdmin, req.user.role === "admin"),
+  ),
 );
 const create = catchAsyncError(async (req, res) => {
   if (!req.body.order_id) throw new ErrorHandler("order_id là bắt buộc", 400);
@@ -38,6 +43,14 @@ const update = catchAsyncError(async (req, res) =>
     200,
     "Cập nhật hợp đồng thành công",
     await service.update(req.params.id, req.body, req.user, req.contractActor, req.ip),
+  ),
+);
+const remove = catchAsyncError(async (req, res) =>
+  successResponse(
+    res,
+    200,
+    "Xoá hợp đồng thành công",
+    await service.remove(req.params.id, req.user, req.contractActor, req.ip),
   ),
 );
 const action = (actionName) =>
@@ -84,6 +97,7 @@ module.exports = {
   get,
   create,
   update,
+  remove,
   submit: action("submit"),
   approve: action("approve"),
   returnForRevision: action("return"),

@@ -1,9 +1,11 @@
 const express = require("express");
 const c = require("../controller/order.controller");
-const { auth, authorize, denyRoles } = require("../middleware/auth.middleware");
+const { auth, authorize } = require("../middleware/auth.middleware");
 const { GROUPS, loadContractGroup, requireGroup } = require("../middleware/contractWorkflow.middleware");
 const r = express.Router();
-r.use(auth, denyRoles("admin"));
+// Admin co toan quyen (xem danh sach don hang phuc vu man Hop dong, v.v.) -
+// khong bi chan nhu truoc nua, xem requireGroup's admin bypass.
+r.use(auth);
 r.use(loadContractGroup);
 r.get("/capabilities", c.capabilities);
 r.get("/my-orders", c.list);

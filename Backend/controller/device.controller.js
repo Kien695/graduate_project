@@ -25,4 +25,20 @@ const check = catchAsyncError(async (req, res) =>
     await s.check(req.user),
   ),
 );
-module.exports = { list, remove, check };
+const listAll = catchAsyncError(async (req, res) =>
+  successResponse(
+    res,
+    200,
+    "Lấy danh sách phiên đăng nhập thành công",
+    await s.listAll(req.query),
+  ),
+);
+const removeAny = catchAsyncError(async (req, res) =>
+  successResponse(
+    res,
+    200,
+    "Đã đăng xuất phiên của người dùng",
+    await s.removeAny(req.params.id),
+  ),
+);
+module.exports = { list, remove, check, listAll, removeAny };

@@ -11,6 +11,7 @@ const load = (name, url) =>
     }
   });
 export const fetchDevices = load("devices", "/devices");
+export const fetchAllDevices = load("allDevices", "/devices/all");
 export const fetchAuditLogs = load("logs", "/audit-logs");
 export const fetchSecurityLevels = load("levels", "/security-levels");
 export const logoutDevice = createAsyncThunk(
@@ -26,10 +27,24 @@ export const logoutDevice = createAsyncThunk(
     }
   },
 );
+export const forceLogoutDevice = createAsyncThunk(
+  "security/forceLogoutDevice",
+  async (id, { rejectWithValue }) => {
+    try {
+      await deleteData(`/devices/${id}/force`);
+      return id;
+    } catch (e) {
+      return rejectWithValue(
+        e.response?.data?.message || "Không thể đăng xuất phiên này",
+      );
+    }
+  },
+);
 const slice = createSlice({
   name: "security",
   initialState: {
     devices: [],
+    allDevices: [],
     auditLogs: [],
     levels: [],
     loading: false,
@@ -39,6 +54,7 @@ const slice = createSlice({
   extraReducers: (b) => {
     for (const [t, key] of [
       [fetchDevices, "devices"],
+      [fetchAllDevices, "allDevices"],
       [fetchAuditLogs, "auditLogs"],
       [fetchSecurityLevels, "levels"],
     ])
@@ -55,6 +71,11 @@ const slice = createSlice({
         });
     b.addCase(logoutDevice.fulfilled, (s, a) => {
       s.devices = s.devices.filter((x) => x.id !== a.payload);
+    });
+    b.addCase(forceLogoutDevice.fulfilled, (s, a) => {
+      s.allDevices = s.allDevices.map((x) =>
+        x.id === a.payload ? { ...x, revoked_at: new Date().toISOString() } : x,
+      );
     });
   },
 });

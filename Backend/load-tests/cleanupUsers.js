@@ -48,7 +48,8 @@ const PATTERN = `^${process.env.PREFIX || "tai"}[0-9]+$`;
     if (reserved.length)
       await client.query("UPDATE vehicles SET status='available',updated_at=NOW() WHERE id=ANY($1) AND LOWER(status)='reserved'", [reserved]);
     await client.query("DELETE FROM orders WHERE id=ANY($1)", [orderIds]);
-    await client.query("DELETE FROM audit_logs WHERE user_id=ANY($1)", [userIds]);
+    // audit_logs la bang chi-ghi (append-only, xem migration 20261201_audit_logs_worm.sql)
+    // - khong xoa duoc va cung khong can xoa, log cua tai khoan thu van giu lai duoc.
     await client.query("DELETE FROM customers WHERE id=ANY($1)", [customerIds]);
     await client.query("DELETE FROM users WHERE id=ANY($1)", [userIds]);
     await client.query("COMMIT");

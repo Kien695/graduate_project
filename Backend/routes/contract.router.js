@@ -1,6 +1,6 @@
 const express = require("express");
 const c = require("../controller/contract.controller");
-const { auth, authorize, denyRoles } = require("../middleware/auth.middleware");
+const { auth, authorize } = require("../middleware/auth.middleware");
 const {
   enforceContractAccess,
   enforceContractCreate,
@@ -10,7 +10,10 @@ const {
 } = require("../middleware/mac.middleware");
 const r = express.Router();
 const { GROUPS, loadContractGroup, requireGroup } = require("../middleware/contractWorkflow.middleware");
-r.use(auth, denyRoles("admin"));
+// Admin has full access to contract management (see requireGroup's admin
+// bypass in contractWorkflow.middleware.js and the role==="admin" checks in
+// contract.service.js) - no longer blanket-denied here.
+r.use(auth);
 r.use(loadMacSecurityAdmin);
 r.use(loadContractGroup);
 r.get("/capabilities", c.capabilities);
@@ -22,6 +25,12 @@ r.post(
   c.create,
 );
 r.get("/:id", enforceContractAccess, c.get);
+r.delete(
+  "/:id",
+  requireGroup(GROUPS.EMPLOYEE),
+  enforceContractAccess,
+  c.remove,
+);
 r.put(
   "/:id",
   requireGroup(GROUPS.EMPLOYEE),
